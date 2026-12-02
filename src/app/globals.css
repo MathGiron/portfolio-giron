@@ -2,7 +2,7 @@
 @source "../components";
 @source "../app";
 
-@theme {
+@theme inline {
   --color-ink: #0a0d24;
   --color-ink-2: #11163a;
   --color-fg: #eef0ff;
@@ -11,8 +11,8 @@
   --color-lilac: #b9a7ff;
   --color-peach: #ffc9a8;
 
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
 
   --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -21,6 +21,14 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    scroll-padding-top: 1rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* nada pode criar scroll lateral; clip não quebra position: sticky */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
   }
   body {
     background: var(--color-ink);

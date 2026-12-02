@@ -12,7 +12,7 @@ export default function Skills() {
         {t.skills.intro}
       </p>
 
-      <div className="mt-12 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="glass rounded-[32px] p-7 sm:p-10">
           <h3 className="text-muted">{main.group}</h3>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
@@ -27,7 +27,7 @@ export default function Skills() {
           </ul>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {rest.map((g) => (
             <div key={g.group} className="glass-thin rounded-[24px] p-6">
               <h3 className="text-muted">{g.group}</h3>

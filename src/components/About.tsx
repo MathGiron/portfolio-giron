@@ -7,7 +7,7 @@ export default function About() {
   const { t } = useI18n();
   const a = t.about;
   return (
-    <section id="sobre" className="section mx-auto grid max-w-6xl gap-12 px-5 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
+    <section id="sobre" className="section mx-auto grid grid-cols-1 max-w-6xl gap-12 px-5 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
       <div>
         <h2 className="h2">{a.title}</h2>
         <div className="mt-8 space-y-5 text-lg text-fg/80">

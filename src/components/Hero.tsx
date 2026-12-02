@@ -113,7 +113,7 @@ export default function Hero() {
       id="inicio"
       onPointerMove={onMove}
       onPointerLeave={() => (following.current = false)}
-      className="relative flex min-h-[100svh] flex-col justify-between px-5 pb-28 pt-8 sm:px-10 sm:pb-32"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-5 pb-6 pt-6 sm:px-10 sm:pb-8 sm:pt-8"
     >
       <motion.header
         initial={{ opacity: 0 }}
@@ -152,7 +152,7 @@ export default function Hero() {
         <div
           ref={nameRef}
           aria-hidden
-          className="relative w-full select-none font-display text-[clamp(5.25rem,22vw,16.5rem)] font-bold leading-[0.84] tracking-[-0.055em] [font-variation-settings:'wdth'_80]"
+          className="relative w-fit max-w-full select-none font-display text-[clamp(3.25rem,min(calc((100vw-2.5rem)*0.29),30svh),26rem)] sm:text-[clamp(3.25rem,min(calc((100vw-5rem)*0.29),30svh),26rem)] [@media(min-width:640px)_and_(max-height:820px)]:text-[clamp(3.25rem,min(calc((100vw-5rem)*0.29),25svh),26rem)] font-bold leading-[0.84] tracking-[-0.055em] [font-variation-settings:'wdth'_80]"
         >
           <NameLines animate={!reduce} />
 
@@ -205,25 +205,27 @@ export default function Hero() {
         initial={reduce ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: INTRO_END - 0.2, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="glass grid gap-6 rounded-[28px] p-6 sm:p-8 lg:grid-cols-[1.1fr_1.5fr_auto] lg:items-center lg:gap-10"
+        className="glass grid grid-cols-1 gap-6 rounded-[28px] p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-x-10 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_auto] xl:items-center"
       >
         <div>
-          <p className="font-display text-2xl font-semibold tracking-tight">{t.hero.role}</p>
+          <p className="font-display text-[clamp(1.35rem,5vw,1.5rem)] font-semibold leading-tight tracking-tight [text-wrap:balance]">
+            {t.hero.role.replace("front-end", "front\u2011end")}
+          </p>
           <p className="text-muted">{t.hero.location}</p>
           <p className="text-muted">{t.hero.move}</p>
         </div>
         <p className="max-w-[56ch] text-fg/80">{t.hero.intro}</p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 md:col-span-2 xl:col-span-1">
           <a
             href={profile.cv[lang]}
             download
-            className="rounded-full bg-fg px-5 py-3 font-medium text-ink transition-transform duration-300 ease-glass hover:-translate-y-0.5"
+            className="flex-1 whitespace-nowrap rounded-full bg-fg px-5 py-3 text-center font-medium text-ink sm:flex-none transition-transform duration-300 ease-glass hover:-translate-y-0.5"
           >
             {t.hero.cv}
           </a>
           <button
             onClick={copy}
-            className="glass-thin relative min-w-[9.5rem] overflow-hidden rounded-full px-5 py-3 font-medium transition-colors hover:bg-white/10"
+            className="glass-thin relative min-w-[9.5rem] flex-1 overflow-hidden whitespace-nowrap rounded-full px-5 py-3 font-medium sm:flex-none transition-colors hover:bg-white/10"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span

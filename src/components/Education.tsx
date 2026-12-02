@@ -10,8 +10,8 @@ export default function Education() {
     <section id="formacao" className="section mx-auto max-w-6xl px-5 sm:px-10">
       <h2 className="h2">{education.title}</h2>
 
-      <div className="mt-12 grid gap-4 lg:grid-cols-[1fr_1.25fr]">
-        <div className="grid gap-4">
+      <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <div className="grid grid-cols-1 gap-4">
           <div className="glass flex flex-col justify-between gap-8 rounded-[32px] p-7 sm:p-10">
             <p className="text-muted">{education.degreeLabel}</p>
             <div>
@@ -23,7 +23,7 @@ export default function Education() {
           </div>
           <div className="glass-thin rounded-[28px] p-6 sm:px-8">
             <p className="text-muted">{education.languagesLabel}</p>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {education.languages.map((l) => (
                 <li key={l.name}>
                   <span className="font-display text-xl font-semibold tracking-tight">{l.name}</span>{" "}
@@ -43,7 +43,7 @@ export default function Education() {
             {education.certs.map((c) => (
               <li
                 key={c.title}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 rounded-2xl px-4 py-4 transition-colors hover:bg-white/[0.04]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 rounded-2xl px-4 py-4 transition-colors hover:bg-white/[0.04]"
               >
                 <div>
                   <p className="font-display text-xl font-semibold tracking-tight">{c.title}</p>
