@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfólio — Matheus Giron
 
-## Getting Started
+Site pessoal em português, inglês e espanhol. Next.js 16, TypeScript, Tailwind CSS v4 e Framer Motion.
 
-First, run the development server:
-
+## Rodar
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Idiomas
+- O idioma é escolhido nesta ordem: `?lang=` na URL, escolha salva do visitante, idioma do navegador, português.
+- Links diretos: `/?lang=en` e `/?lang=es`.
+- O seletor fixo no canto superior direito troca na hora e atualiza a URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Editar conteúdo
+Tudo fica em `src/data/profile.ts`: dados fixos em `profile` e os textos em `content.pt`, `content.en` e `content.es`. Ao mudar um texto, mude nos três.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Currículo: `public/Matheus_Giron_CV.pdf` (usado nos três idiomas; troque os caminhos em `profile.cv` para ter um por idioma).
+- Foto: `public/matheus-giron.jpg`.
+- LinkedIn e GitHub: preencha `profile.linkedin` e `profile.github` para os botões aparecerem.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Estrutura
+- `src/components/Hero.tsx` — nome com a lente de vidro que segue o cursor
+- `src/components/Projects.tsx` — projeto em destaque com mostrador de potência
+- `src/components/Experience.tsx` — timeline que se preenche com o scroll
+- `src/components/Dock.tsx` — navegação flutuante com a seção atual
+- `src/components/i18n.tsx` e `LangSwitch.tsx` — idiomas
+- `src/components/Aurora.tsx` — fundo de luz que o vidro refrata

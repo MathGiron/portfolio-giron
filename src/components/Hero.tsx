@@ -1,139 +1,245 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Mail, Phone, MapPin, Calendar, User, Download } from "lucide-react"
-import Image from "next/image"
+import {
+  AnimatePresence,
+  motion,
+  useAnimationFrame,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { profile } from "@/data/profile";
+import { useCopy } from "./useCopy";
+import { useI18n } from "./i18n";
 
-export function Hero() {
-  const handleDownloadCV = () => {
-    if (typeof window !== 'undefined') {
-      const link = document.createElement('a')
-      link.href = '/Curriculo Matheus G.pdf'
-      link.download = 'Curriculo_Matheus_Giron.pdf'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-    }
-  }
+const LINES = profile.name.split(" "); // ["Matheus", "Giron"]
+const INTRO_END = 1.1; // segundos até as letras assentarem
 
-  const handleEmailClick = () => {
-    if (typeof window !== 'undefined') {
-      window.location.href = "mailto:matheussnw13@gmail.com"
-    }
-  }
+function NameLines({ colored = false, animate = false }: { colored?: boolean; animate?: boolean }) {
+  let i = 0;
+  return (
+    <>
+      {LINES.map((line) => (
+        <span key={line} className="block whitespace-nowrap">
+          {line.split("").map((ch) => {
+            const idx = i++;
+            return (
+              <motion.span
+                key={idx}
+                className={
+                  "inline-block " +
+                  (colored
+                    ? "bg-[linear-gradient(120deg,#8fd3ff_10%,#b9a7ff_50%,#ffc9a8_90%)] bg-clip-text text-transparent"
+                    : "")
+                }
+                initial={animate ? { y: "0.6em", opacity: 0, filter: "blur(12px)" } : false}
+                animate={animate ? { y: 0, opacity: 1, filter: "blur(0px)" } : undefined}
+                transition={{ delay: 0.15 + idx * 0.045, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {ch}
+              </motion.span>
+            );
+          })}
+        </span>
+      ))}
+    </>
+  );
+}
+
+export default function Hero() {
+  const reduce = useReducedMotion();
+  const nameRef = useRef<HTMLDivElement>(null);
+  const following = useRef(false);
+  const [radius, setRadius] = useState(120);
+  const [lensOn, setLensOn] = useState(false);
+  const { t, lang } = useI18n();
+  const { copied, copy } = useCopy(profile.email);
+
+  const rawX = useMotionValue(200);
+  const rawY = useMotionValue(120);
+  const x = useSpring(rawX, { stiffness: 140, damping: 22, mass: 0.7 });
+  const y = useSpring(rawY, { stiffness: 140, damping: 22, mass: 0.7 });
+
+  const clip = useMotionTemplate`circle(${radius}px at ${x}px ${y}px)`;
+  const origin = useMotionTemplate`${x}px ${y}px`;
+  const lensX = useTransform(x, (v) => v - radius);
+  const lensY = useTransform(y, (v) => v - radius);
+
+  useEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = e.contentRect.width;
+      setRadius(Math.round(Math.max(64, Math.min(150, w * 0.13))));
+    });
+    ro.observe(el);
+    const t = setTimeout(
+      () => {
+        // a lente nasce onde já está o alvo, sem atravessar a tela
+        x.jump(rawX.get());
+        y.jump(rawY.get());
+        setLensOn(true);
+      },
+      reduce ? 0 : INTRO_END * 1000,
+    );
+    return () => {
+      ro.disconnect();
+      clearTimeout(t);
+    };
+  }, [reduce, x, y, rawX, rawY]);
+
+  // Sem mouse (ou mouse fora), a lente passeia sozinha pelo nome
+  useAnimationFrame((t) => {
+    if (following.current || !nameRef.current) return;
+    const { width, height } = nameRef.current.getBoundingClientRect();
+    const s = reduce ? 0.6 : t / 1000;
+    rawX.set(width * (0.5 + 0.34 * Math.sin(s * 0.42)));
+    rawY.set(height * (0.5 + 0.3 * Math.sin(s * 0.77 + 1.2)));
+  });
+
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !nameRef.current) return;
+    following.current = true;
+    const r = nameRef.current.getBoundingClientRect();
+    rawX.set(e.clientX - r.left);
+    rawY.set(e.clientY - r.top);
+  };
 
   return (
-         <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      <div className="container mx-auto px-4 py-16">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <Badge variant="secondary" className="text-sm">
-                Desenvolvedor Front-End
-              </Badge>
-                             <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white">
-                 Matheus Gabriel{" "}
-                 <span className="text-blue-600 dark:text-blue-400">Giron</span>
-               </h1>
-               <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl">
-                Desenvolvedor Front-End apaixonado por tecnologia, com experiência em React, 
-                Svelte e metodologias ágeis. Buscando oportunidades para crescer e contribuir 
-                em projetos inovadores.
-              </p>
-            </div>
+    <section
+      id="inicio"
+      onPointerMove={onMove}
+      onPointerLeave={() => (following.current = false)}
+      className="relative flex min-h-[100svh] flex-col justify-between px-5 pb-28 pt-8 sm:px-10 sm:pb-32"
+    >
+      <motion.header
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.1 }}
+        className="flex items-center justify-between gap-4"
+      >
+        <a
+          href="#inicio"
+          className="font-display text-lg font-semibold tracking-tight"
+          aria-label="Matheus Giron, início"
+        >
+          mg<span className="text-lilac">.</span>
+        </a>
+      </motion.header>
 
-                         <div className="flex flex-wrap gap-4">
-               <Button 
-                 size="lg" 
-                 className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-                 onClick={handleDownloadCV}
-               >
-                 <Download className="h-4 w-4 mr-2" />
-                 Baixar CV
-               </Button>
-               <Button 
-                 size="lg" 
-                 variant="outline"
-                 className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
-                 onClick={handleEmailClick}
-               >
-                 <Mail className="h-4 w-4 mr-2" />
-                 Entre em Contato
-               </Button>
-             </div>
-          </div>
+      {/* Nome + lente */}
+      <div className="my-10 flex flex-1 flex-col justify-center gap-7 sm:my-12">
+        <h1 className="sr-only">
+          {profile.fullName}, {t.hero.role}
+        </h1>
+        {profile.available && (
+          <motion.p
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.8 }}
+            className="glass-thin flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-sm text-fg/85"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300/70 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+            </span>
+            {t.hero.available}
+          </motion.p>
+        )}
+        <div
+          ref={nameRef}
+          aria-hidden
+          className="relative w-full select-none font-display text-[clamp(5.25rem,22vw,16.5rem)] font-bold leading-[0.84] tracking-[-0.055em] [font-variation-settings:'wdth'_80]"
+        >
+          <NameLines animate={!reduce} />
 
-          <div className="space-y-6">
-            {/* Foto do perfil */}
-            <div className="flex justify-center">
-              <div className="relative">
-                <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-white shadow-2xl">
-                  <Image
-                    src="/1718333533193.jpg"
-                    alt="Matheus Gabriel Giron"
-                    width={192}
-                    height={192}
-                    className="w-full h-full object-cover"
-                    priority
-                  />
-                </div>
-                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-                  <User className="h-4 w-4 text-white" />
-                </div>
-              </div>
-            </div>
+          <AnimatePresence>
+            {lensOn && (
+              <motion.div
+                key="lens-layer"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8 }}
+                className="pointer-events-none absolute inset-0"
+              >
+                {/* Camada colorida e ampliada, recortada pela lente */}
+                <motion.div className="absolute inset-0" style={{ clipPath: clip, WebkitClipPath: clip }}>
+                  {/* interior da lente: esconde o texto branco e cria profundidade */}
+                  <div className="absolute -inset-[50%] bg-[#0d1130]/90" />
+                  <motion.div
+                    className="absolute inset-0"
+                    style={{ transformOrigin: origin, scale: 1.14 }}
+                  >
+                    <NameLines colored />
+                  </motion.div>
+                </motion.div>
 
-                         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur dark:bg-slate-800/80">
-               <CardContent className="p-6">
-                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                   Informações Pessoais
-                 </h3>
-                 <div className="space-y-3">
-                   <div className="flex items-center space-x-3">
-                     <Mail className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                     <span className="text-gray-700 dark:text-gray-300">matheussnw13@gmail.com</span>
-                   </div>
-                   <div className="flex items-center space-x-3">
-                     <Phone className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                     <span className="text-gray-700 dark:text-gray-300">(41) 99669-8959</span>
-                   </div>
-                   <div className="flex items-center space-x-3">
-                     <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                     <span className="text-gray-700 dark:text-gray-300">
-                       São José dos Pinhais, Paraná
-                     </span>
-                   </div>
-                   <div className="flex items-center space-x-3">
-                     <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                     <span className="text-gray-700 dark:text-gray-300">11/01/2003</span>
-                   </div>
-                   <div className="flex items-center space-x-3">
-                     <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                     <span className="text-gray-700 dark:text-gray-300">Brasileiro, Solteiro</span>
-                   </div>
-                 </div>
-               </CardContent>
-             </Card>
-
-            <div className="grid grid-cols-2 gap-4">
-              <Card className="border-0 shadow-md bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-                <CardContent className="p-4 text-center">
-                  <h4 className="font-semibold">React</h4>
-                  <p className="text-sm opacity-90">Experiência</p>
-                </CardContent>
-              </Card>
-              <Card className="border-0 shadow-md bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-                <CardContent className="p-4 text-center">
-                  <h4 className="font-semibold">Svelte</h4>
-                  <p className="text-sm opacity-90">Experiência</p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+                {/* O vidro da lente */}
+                <motion.div
+                  initial={{ scale: 0.4 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 160, damping: 16 }}
+                  className="absolute left-0 top-0 rounded-full"
+                  style={{
+                    x: lensX,
+                    y: lensY,
+                    width: radius * 2,
+                    height: radius * 2,
+                    background:
+                      "radial-gradient(circle at 30% 22%, rgb(255 255 255 / .22), transparent 42%), radial-gradient(circle at 72% 82%, rgb(143 211 255 / .14), transparent 52%)",
+                    boxShadow:
+                      "inset 0 0 0 1px rgb(255 255 255 / .22), inset 0 -18px 40px rgb(185 167 255 / .18), inset 0 10px 24px rgb(255 255 255 / .08), 0 30px 70px -20px rgb(3 5 20 / .65)",
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
+
+      {/* Faixa de vidro com papel, intro e ações */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: INTRO_END - 0.2, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="glass grid gap-6 rounded-[28px] p-6 sm:p-8 lg:grid-cols-[1.1fr_1.5fr_auto] lg:items-center lg:gap-10"
+      >
+        <div>
+          <p className="font-display text-2xl font-semibold tracking-tight">{t.hero.role}</p>
+          <p className="text-muted">{t.hero.location}</p>
+          <p className="text-muted">{t.hero.move}</p>
+        </div>
+        <p className="max-w-[56ch] text-fg/80">{t.hero.intro}</p>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={profile.cv[lang]}
+            download
+            className="rounded-full bg-fg px-5 py-3 font-medium text-ink transition-transform duration-300 ease-glass hover:-translate-y-0.5"
+          >
+            {t.hero.cv}
+          </a>
+          <button
+            onClick={copy}
+            className="glass-thin relative min-w-[9.5rem] overflow-hidden rounded-full px-5 py-3 font-medium transition-colors hover:bg-white/10"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={copied ? "ok" : "copy"}
+                initial={{ y: 14, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -14, opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="block"
+              >
+                {copied ? t.hero.copied : t.hero.copy}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
+      </motion.div>
     </section>
-  )
-} 
+  );
+}

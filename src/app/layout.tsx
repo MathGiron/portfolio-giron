@@ -1,42 +1,32 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
-  title: "Matheus Gabriel Giron - Desenvolvedor Front-End",
-  description: "Portfólio profissional de Matheus Gabriel Giron, desenvolvedor front-end com experiência em React, Svelte e metodologias ágeis.",
+  title: "Matheus Giron — Desenvolvedor front-end",
+  description:
+    "Desenvolvedor front-end (React, Next.js, TypeScript, Shopify). Formado em Engenharia de Software, na Espanha a partir de janeiro de 2027. Site em português, inglês e espanhol.",
+  openGraph: {
+    title: "Matheus Giron — Desenvolvedor front-end",
+    description: "React, Next.js, TypeScript e Shopify. Na Espanha a partir de janeiro de 2027.",
+    type: "website",
+    locale: "pt_BR",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0a0d24" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="scroll-smooth">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased transition-colors duration-300`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
-      </body>
+    <html lang="pt-BR">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Geist:wght@300..700&display=swap"
+        />
+      </head>
+      <body className="grain">{children}</body>
     </html>
   );
 }
