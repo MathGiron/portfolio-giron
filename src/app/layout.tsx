@@ -1,5 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+
+// Fontes servidas pelo próprio site: sem bloquear a renderização e sem pulo de layout
+const bricolage = localFont({
+  src: "../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
 
 export const metadata: Metadata = {
   title: "Matheus Giron — Desenvolvedor front-end",
@@ -13,19 +24,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0d24" };
+export const viewport: Viewport = { themeColor: "#0a0d24", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Geist:wght@300..700&display=swap"
-        />
-      </head>
+    <html lang="pt-BR" className={`${bricolage.variable} ${GeistSans.variable}`}>
       <body className="grain">{children}</body>
     </html>
   );

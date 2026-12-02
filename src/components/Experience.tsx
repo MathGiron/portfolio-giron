@@ -28,7 +28,9 @@ function Item({ job, techLabel }: { job: Job; techLabel: string }) {
       <Dot />
       <article className={"rounded-[28px] p-6 sm:p-8 " + (job.highlights.length ? "glass" : "glass-thin")}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{job.role}</h3>
+          <h3 className="font-display text-2xl font-semibold tracking-tight [text-wrap:balance] sm:text-[1.75rem]">
+            {job.role.replace("front-end", "front\u2011end")}
+          </h3>
           <p className="text-sm text-muted tabular-nums">
             <time>{job.start}</time> – <time>{job.end}</time>
           </p>
@@ -36,7 +38,7 @@ function Item({ job, techLabel }: { job: Job; techLabel: string }) {
         <p className="mt-0.5 text-fg/90">{job.company}</p>
         <p className="mt-4 max-w-[62ch] text-fg/75">{job.summary}</p>
         {job.highlights.length > 0 && (
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {job.highlights.map((h) => (
             <li key={h} className="rounded-2xl bg-white/[0.035] px-4 py-3.5 text-[0.95rem] leading-snug text-fg/85">
               {h}

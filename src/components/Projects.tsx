@@ -118,7 +118,7 @@ export default function Projects() {
         <p className="text-muted">{p.intro}</p>
       </div>
 
-      <article className="glass mt-12 grid items-center gap-10 rounded-[36px] p-7 sm:p-10 lg:grid-cols-[1.5fr_1fr]">
+      <article className="glass mt-12 grid grid-cols-1 items-center gap-10 rounded-[36px] p-7 sm:p-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div>
           {f.status && (
             <p className="flex w-fit items-center gap-2 rounded-full bg-emerald-300/10 px-3 py-1 text-sm text-emerald-200">
@@ -138,7 +138,7 @@ export default function Projects() {
         </div>
       </article>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         {p.others.map((o) => (
           <article key={o.name} className="glass-thin flex flex-col rounded-[28px] p-6 sm:p-7">
             <h3 className="font-display text-2xl font-semibold tracking-tight">{o.name}</h3>

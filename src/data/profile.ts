@@ -47,7 +47,7 @@ export type Project = {
 };
 
 type Content = {
-  meta: { skip: string; langLabel: string; external: string };
+  meta: { skip: string; langLabel: string; external: string; sections: string };
   nav: {
     inicio: string;
     sobre: string;
@@ -116,7 +116,7 @@ const RODO_TAGS = ["Next.js", "React", "TypeScript", "Tailwind CSS", "Shopify", 
 
 export const content: Record<Lang, Content> = {
   pt: {
-    meta: { skip: "Pular para o conteúdo", langLabel: "Idioma", external: "abre em nova aba" },
+    meta: { skip: "Pular para o conteúdo", langLabel: "Idioma", external: "abre em nova aba", sections: "Seções" },
     nav: {
       inicio: "Início",
       sobre: "Sobre",
@@ -268,7 +268,7 @@ export const content: Record<Lang, Content> = {
   },
 
   en: {
-    meta: { skip: "Skip to content", langLabel: "Language", external: "opens in a new tab" },
+    meta: { skip: "Skip to content", langLabel: "Language", external: "opens in a new tab", sections: "Sections" },
     nav: {
       inicio: "Home",
       sobre: "About",
@@ -420,7 +420,7 @@ export const content: Record<Lang, Content> = {
   },
 
   es: {
-    meta: { skip: "Saltar al contenido", langLabel: "Idioma", external: "se abre en una pestaña nueva" },
+    meta: { skip: "Saltar al contenido", langLabel: "Idioma", external: "se abre en una pestaña nueva", sections: "Secciones" },
     nav: {
       inicio: "Inicio",
       sobre: "Sobre mí",

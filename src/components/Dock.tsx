@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useI18n } from "./i18n";
 
@@ -19,6 +19,10 @@ export default function Dock() {
   const [active, setActive] = useState("inicio");
   const reduce = useReducedMotion();
   const { t } = useI18n();
+  // só aparece depois que a pessoa sai do topo: no hero, nada cobre os botões
+  const { scrollY } = useScroll();
+  const [shown, setShown] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setShown(y > window.innerHeight * 0.45));
 
   useEffect(() => {
     const els = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
@@ -34,12 +38,16 @@ export default function Dock() {
   }, []);
 
   return (
+    <AnimatePresence>
+    {shown && (
     <motion.nav
-      aria-label="Seções"
-      initial={reduce ? false : { y: 80, opacity: 0 }}
+      key="dock"
+      aria-label={t.meta.sections}
+      initial={reduce ? { opacity: 0 } : { y: 90, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: 1.3, type: "spring", stiffness: 120, damping: 18 }}
-      className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 sm:bottom-6"
+      exit={reduce ? { opacity: 0 } : { y: 90, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-3 sm:bottom-6 [@media(max-height:500px)]:bottom-2"
     >
       <ul className="glass flex items-center !bg-[#0d1130]/90 gap-0.5 rounded-full p-1.5 text-[0.8rem] sm:text-sm">
         {LINKS.map((l) => {
@@ -50,7 +58,7 @@ export default function Dock() {
                 href={`#${l.id}`}
                 aria-current={on ? "true" : undefined}
                 className={
-                  "relative block whitespace-nowrap rounded-full px-3 py-2 transition-colors sm:px-4 " +
+                  "relative block whitespace-nowrap rounded-full px-3 py-2 transition-colors sm:px-4 [@media(max-height:500px)]:py-1.5 " +
                   (on ? "text-ink" : "text-fg/70 hover:text-fg")
                 }
               >
@@ -68,5 +76,7 @@ export default function Dock() {
         })}
       </ul>
     </motion.nav>
+    )}
+    </AnimatePresence>
   );
 }
